@@ -9,12 +9,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        region: [us-west-2, us-east-1, eu-west-1, ap-northeast-1, ap-southeast-1]
+        region: [us-west-2, eu-west-1, ap-southeast-1]
     steps:
       - name: Probe from ${{ matrix.region }}
         run: |
-          URL="https://magicrule.pages.dev/data/_shared/artifacts/FanFou_rules_051bbeff21a0dadb.list"
-          IDX="https://magicrule.pages.dev/data/index/Surge.json"
-          echo "${{ matrix.region }} artifact=$(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' "$URL")"
-          echo "${{ matrix.region }} index=$(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' "$IDX")"
-          echo "${{ matrix.region }} mojang=$(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' 'https://rule-26r.pages.dev/data/_shared/artifacts/Mojang_rules_944b9e3b6df2cd8d.list')"
+          R=${{ matrix.region }}
+          B="https://magicrule.pages.dev"
+          echo "$R root=$(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' "$B/")"
+          echo "$R index=$(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' "$B/data/index/Surge.json")"
+          echo "$R artifact=$(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' "$B/data/_shared/artifacts/FanFou_rules_051bbeff21a0dadb.list")"
+          echo "$R manifest=$(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' "$B/data/index/manifest.json")"
+          echo "$R js=$(curl -4 -sS -m 30 -o /tmp/r.html -w '%{http_code} %{size_download}' "$B/")"
+          grep -o 'src="[^"]*\.js"' /tmp/r.html | head -3 || true
+          JS=$(grep -o 'src="[^"]*\.js"' /tmp/r.html | head -1 | sed 's/src="//;s/"//')
+          if [ -n "$JS" ]; then
+            case "$JS" in http*) U="$JS";; *) U="$B$JS";; esac
+            echo "$R jsfile=$U"
+            echo "$R js=$(curl -4 -sS -m 30 -o /tmp/a.js -w '%{http_code} %{size_download}' "$U")"
+            grep -o '/data/[a-zA-Z0-9_/.-]\{3,80\}' /tmp/a.js | sort -u | head -20 || true
+          fi
