@@ -1,0 +1,24 @@
+name: Sync MagicRule rules
+
+on:
+  schedule:
+    - cron: "0 2 * * 0" # Sundays 02:00 UTC (10:00 CST)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync rule files from MagicRule
+        run: python3 scripts/sync.py
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rules
+          git diff --cached --quiet || git commit -m "Sync rules from MagicRule ($(date -u +%Y-%m-%d))"
+          git push
