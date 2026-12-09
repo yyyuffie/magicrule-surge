@@ -15,14 +15,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Probe source reachability
         run: |
+          set -x
+          getent ahostsv4 magicrule.pages.dev || true
           URL="https://magicrule.pages.dev/data/_shared/artifacts/FanFou_rules_051bbeff21a0dadb.list"
-          echo "resolved: $(getent hosts magicrule.pages.dev || true)"
           for i in 1 2 3; do
-            code=$(curl -sS -m 30 -o /dev/null -w '%{http_code}' "$URL" || echo "curl-err")
+            code=$(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' "$URL" || echo err)
             echo "attempt $i -> $code"
-            [ "$code" = "200" ] && break
-            sleep 10
           done
+          code6=$(curl -6 -sS -m 30 -o /dev/null -w '%{http_code}' "$URL" || echo err)
+          echo "v6 -> $code6"
+          IDX="https://magicrule.pages.dev/data/index/Surge.json"
+          echo "index -> $(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' "$IDX" || echo err)"
       - name: Sync rule files from MagicRule
         run: python3 scripts/sync.py
       - name: Commit and push changes
