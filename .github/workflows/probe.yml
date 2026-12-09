@@ -1,37 +1,20 @@
-name: Sync MagicRule rules
+name: Probe regions
 
 on:
-  schedule:
-    - cron: "0 2 * * 0" # Sundays 02:00 UTC (10:00 CST)
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  sync:
+  probe:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        region: [us-west-2, us-east-1, eu-west-1, ap-northeast-1, ap-southeast-1]
     steps:
-      - uses: actions/checkout@v4
-      - name: Probe source reachability
+      - name: Probe from ${{ matrix.region }}
         run: |
-          set -x
-          getent ahostsv4 magicrule.pages.dev || true
           URL="https://magicrule.pages.dev/data/_shared/artifacts/FanFou_rules_051bbeff21a0dadb.list"
-          for i in 1 2 3; do
-            code=$(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' "$URL" || echo err)
-            echo "attempt $i -> $code"
-          done
-          code6=$(curl -6 -sS -m 30 -o /dev/null -w '%{http_code}' "$URL" || echo err)
-          echo "v6 -> $code6"
           IDX="https://magicrule.pages.dev/data/index/Surge.json"
-          echo "index -> $(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' "$IDX" || echo err)"
-      - name: Sync rule files from MagicRule
-        run: python3 scripts/sync.py
-      - name: Commit and push changes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rules
-          git diff --cached --quiet || git commit -m "Sync rules from MagicRule ($(date -u +%Y-%m-%d))"
-          git push
+          echo "${{ matrix.region }} artifact=$(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' "$URL")"
+          echo "${{ matrix.region }} index=$(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' "$IDX")"
+          echo "${{ matrix.region }} mojang=$(curl -4 -sS -m 30 -o /dev/null -w '%{http_code}' 'https://rule-26r.pages.dev/data/_shared/artifacts/Mojang_rules_944b9e3b6df2cd8d.list')"
