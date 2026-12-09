@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted  # VPS/NAS 自建 runner，出口 IP 不在 GitHub 机房段
     steps:
       - uses: actions/checkout@v4
       - name: Sync rule files from MagicRule
