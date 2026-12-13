@@ -34,6 +34,10 @@ THROTTLE_SECONDS = float(os.environ.get("SYNC_THROTTLE", "0.5"))
 RETRY_BACKOFF = float(os.environ.get("SYNC_BACKOFF", "5"))
 RETRY_ATTEMPTS = int(os.environ.get("SYNC_RETRY", "4"))
 LIMIT = int(os.environ.get("SYNC_LIMIT", "0") or 0)  # 0 = all rules
+# Cloudflare Pages 已按出口 IP 封了这台 VPS 的 IPv4（artifact 全回 503，索引走
+# CF 缓存仍是 200）；同一台机器走 IPv6 完全正常。默认强制 IPv6 出站，可用
+# SYNC_IPV="-4" 覆盖回 IPv4，或设 SYNC_IPV="" 走 curl 默认。
+IP_VERSION = os.environ.get("SYNC_IPV", "-6")
 
 _THROTTLE_LOCK = threading.Lock()
 _LAST_REQUEST = [0.0]
@@ -53,11 +57,13 @@ def _throttle():
 def fetch(url, timeout=120):
     """Download a URL with curl, backing off on Cloudflare 503/429."""
     last_error = "curl failed"
+    ip_flag = [IP_VERSION] if IP_VERSION else []
     for attempt in range(RETRY_ATTEMPTS):
         _throttle()
         result = subprocess.run(
             [
                 "curl", "-sS", "--fail",
+                *ip_flag,
                 "--retry", "0",
                 "--connect-timeout", "15", "--max-time", str(timeout),
                 "-A", "magicrule-surge-sync/1.0",
