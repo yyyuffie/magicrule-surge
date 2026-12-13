@@ -1,8 +1,8 @@
 # NAME: AdGuardSDNSFilter
 # AUTHOR: MagicRule
 # REPO: https://magicrule.pages.dev
-# UPDATED: 2026-11-28 18:27:00
-# DOMAIN: 183
+# UPDATED: 2026-12-09 07:17:44
+# DOMAIN: 184
 # DOMAIN-SUFFIX: 4
 
 DOMAIN,5471782.fls.doubleclick.net
@@ -173,6 +173,7 @@ DOMAIN,tlaol.com
 DOMAIN,tlh.gedidigital.it
 DOMAIN,tms.capitalone.com
 DOMAIN,torimochi.line-apps.com
+DOMAIN,tourism.visitorlando.com
 DOMAIN,tr.rdrtr.com
 DOMAIN,track.rutarget.ru
 DOMAIN,track.webgains.com
